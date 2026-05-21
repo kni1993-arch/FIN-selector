@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#0a0e1a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="FIN Selector" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<link rel="icon" type="image/png" href="icons/icon-192.png" />
+<title>FIN Crew Selector</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111726;
+    --border: #1f2a44;
+    --text: #e6ecf5;
+    --muted: #8a96ad;
+    --accent: #4a90ff;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .app-shell {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  iframe#tool {
+    flex: 1;
+    width: 100%;
+    border: 0;
+    background: #fff;
+  }
+  /* Splash */
+  .splash {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    transition: opacity .4s ease, visibility .4s ease;
+  }
+  .splash.hidden { opacity: 0; visibility: hidden; }
+  .logo {
+    width: 96px; height: 96px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #1a2540 0%, #0a0e1a 100%);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: "SF Mono", "JetBrains Mono", Menlo, monospace;
+    font-weight: 700;
+    font-size: 28px;
+    letter-spacing: 1px;
+    color: var(--accent);
+    box-shadow: 0 12px 40px rgba(74, 144, 255, .15);
+  }
+  .splash-title {
+    margin-top: 22px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: .3px;
+  }
+  .splash-sub {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: "SF Mono", Menlo, monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .loader {
+    margin-top: 28px;
+    width: 32px; height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+  .loader::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: translateX(-100%);
+    animation: load 1.2s ease-in-out infinite;
+  }
+  @keyframes load {
+    50% { transform: translateX(0); }
+    100% { transform: translateX(100%); }
+  }
+  /* Offline banner */
+  .offline {
+    background: #3a1a1a;
+    color: #ffb4b4;
+    text-align: center;
+    padding: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    display: none;
+  }
+  .offline.show { display: block; }
+  /* Install prompt */
+  .install-banner {
+    position: fixed;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    left: 16px; right: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.5);
+    z-index: 50;
+  }
+  .install-banner.show { display: flex; }
+  .install-banner .text { flex: 1; font-size: 14px; }
+  .install-banner .text small { color: var(--muted); display: block; margin-top: 2px; font-size: 12px; }
+  .install-banner button {
+    background: var(--accent);
+    color: #fff;
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+  }
+  .install-banner .dismiss {
+    background: transparent;
+    color: var(--muted);
+    padding: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="splash" id="splash">
+  <div class="logo">FIN</div>
+  <div class="splash-title">FIN Crew Selector</div>
+  <div class="splash-sub">v 2.1.2</div>
+  <div class="loader"></div>
+</div>
+
+<div class="app-shell">
+  <div class="offline" id="offline">You're offline — showing last loaded version</div>
+  <iframe id="tool"
+          src="https://harujk.github.io/mytool/"
+          title="FIN Crew Selector"
+          allow="clipboard-read; clipboard-write"></iframe>
+</div>
+
+<div class="install-banner" id="installBanner">
+  <div class="text">
+    Install FIN Selector
+    <small>Add to home screen for fullscreen access</small>
+  </div>
+  <button id="installBtn">Install</button>
+  <button class="dismiss" id="dismissBtn" aria-label="Dismiss">✕</button>
+</div>
+
+<script>
+  // Hide splash once iframe loads (or after timeout)
+  const splash = document.getElementById('splash');
+  const tool = document.getElementById('tool');
+  const hideSplash = () => splash.classList.add('hidden');
+  tool.addEventListener('load', () => setTimeout(hideSplash, 350));
+  setTimeout(hideSplash, 4000); // safety net
+
+  // Offline detection
+  const offlineBanner = document.getElementById('offline');
+  const updateOnline = () => offlineBanner.classList.toggle('show', !navigator.onLine);
+  window.addEventListener('online', updateOnline);
+  window.addEventListener('offline', updateOnline);
+  updateOnline();
+
+  // Service worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+  }
+
+  // Install prompt (Android / Chrome desktop)
+  let deferredPrompt = null;
+  const banner = document.getElementById('installBanner');
+  const installBtn = document.getElementById('installBtn');
+  const dismissBtn = document.getElementById('dismissBtn');
+  const DISMISS_KEY = 'fin-install-dismissed';
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (!localStorage.getItem(DISMISS_KEY)) {
+      setTimeout(() => banner.classList.add('show'), 1500);
+    }
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    banner.classList.remove('show');
+  });
+
+  dismissBtn.addEventListener('click', () => {
+    banner.classList.remove('show');
+    localStorage.setItem(DISMISS_KEY, '1');
+  });
+
+  // iOS: show "Add to Home Screen" hint (no native prompt available)
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (isIos && !isStandalone && !localStorage.getItem(DISMISS_KEY)) {
+    document.querySelector('#installBanner .text').innerHTML =
+      'Install on iPhone<small>Tap Share → "Add to Home Screen"</small>';
+    installBtn.style.display = 'none';
+    setTimeout(() => banner.classList.add('show'), 1800);
+  }
+</script>
+</body>
+</html>
